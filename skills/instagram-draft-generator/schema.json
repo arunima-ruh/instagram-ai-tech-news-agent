@@ -1,0 +1,57 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "draft_key",
+      "source_url",
+      "topic_category",
+      "post_rank",
+      "hook_line",
+      "instagram_caption",
+      "image_brief",
+      "hashtags",
+      "review_status"
+    ],
+    "properties": {
+      "draft_key": {
+        "type": "string"
+      },
+      "source_url": {
+        "type": "string"
+      },
+      "topic_category": {
+        "type": "string"
+      },
+      "post_rank": {
+        "type": "integer"
+      },
+      "hook_line": {
+        "type": "string"
+      },
+      "instagram_caption": {
+        "type": "string"
+      },
+      "image_brief": {
+        "type": "string"
+      },
+      "hashtags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string"
+        }
+      },
+      "review_status": {
+        "type": "string",
+        "enum": [
+          "prepared"
+        ]
+      },
+      "draft_payload": {
+        "type": "object"
+      }
+    }
+  }
+}

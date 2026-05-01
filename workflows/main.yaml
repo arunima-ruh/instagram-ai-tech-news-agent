@@ -1,0 +1,58 @@
+version: 2
+name: instagram-ai-tech-news-agent
+retries_default: 2
+timeout_default_ms: 120000
+retention:
+  keep_last: 10
+
+steps:
+  - id: news-collector
+    type: run_script
+    command: skills/news-collector/scripts/run.sh
+    timeout_ms: 120000
+    retries: 2
+    writes: /tmp/news-collector_${RUN_ID}.json
+
+  - id: news-selector
+    type: llm_task
+    prompt_file: skills/news-selector/prompt.md
+    schema_file: skills/news-selector/schema.json
+    thinking: low
+    timeout_ms: 180000
+    retries: 2
+    writes: /tmp/news-selector_${RUN_ID}.json
+    wait_for: [news-collector]
+
+  - id: instagram-draft-generator
+    type: llm_task
+    prompt_file: skills/instagram-draft-generator/prompt.md
+    schema_file: skills/instagram-draft-generator/schema.json
+    thinking: low
+    timeout_ms: 180000
+    retries: 2
+    writes: /tmp/instagram-draft-generator_${RUN_ID}.json
+    wait_for: [news-selector]
+
+  - id: run-summary-formatter
+    type: run_script
+    command: skills/run-summary-formatter/scripts/run.sh
+    timeout_ms: 120000
+    retries: 2
+    writes: /tmp/run-summary-formatter_${RUN_ID}.json
+    wait_for: [instagram-draft-generator]
+
+  - id: telegram-review-delivery
+    type: webhook_delivery
+    channel: telegram
+    timeout_ms: 30000
+    retries: 5
+    backoff_ms: 10000
+    wait_for: [run-summary-formatter]
+    message_template: |
+      📝 Instagram AI Tech News Review — ${run_summary_formatter_run_date} (${run_summary_formatter_scheduled_time_label})
+      
+      ${run_summary_formatter_run_summary}
+      
+      Metrics: ${run_summary_formatter_candidate_count} candidates → ${run_summary_formatter_draft_count} drafts
+      Delivery channel: ${run_summary_formatter_delivery_channel}
+

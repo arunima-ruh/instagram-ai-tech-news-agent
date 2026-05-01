@@ -1,0 +1,181 @@
+version: "1.0"
+agent_id: "instagram-ai-tech-news-agent"
+
+tables:
+  result_news_candidates:
+    description: "News items collected from public web sources before final Instagram post selection"
+    writable: true
+    write_mode: upsert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        auto_generate: true
+      run_id:
+        type: uuid
+        required: true
+        description: "Reference to the agent run"
+      source_url:
+        type: string
+        required: true
+        max_length: 1000
+        description: "Canonical URL of the news article"
+      headline:
+        type: text
+        required: true
+        description: "Original article headline"
+      publisher_name:
+        type: string
+        required: false
+        max_length: 255
+        description: "Source publication or website name"
+      topic_category:
+        type: string
+        required: true
+        max_length: 100
+        description: "News category such as AI or technology"
+      published_at:
+        type: datetime
+        required: false
+        description: "Original publication timestamp when available"
+      article_summary:
+        type: text
+        required: true
+        description: "Condensed summary of the article for downstream selection"
+      selection_score:
+        type: float
+        required: false
+        description: "Relevance score used to rank candidate news items"
+      source_metadata:
+        type: jsonb
+        required: false
+        description: "Structured metadata such as author, tags, fetch details, and extracted signals"
+      computed_at:
+        type: datetime
+        required: false
+        auto_generate: true
+    conflict_columns:
+      - source_url
+    indexes:
+      - columns: [source_url]
+        name: idx_result_news_candidates_source_url
+  result_instagram_post_drafts:
+    description: "Instagram-ready draft posts prepared for review, including captions and image briefs"
+    writable: true
+    write_mode: upsert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        auto_generate: true
+      run_id:
+        type: uuid
+        required: true
+        description: "Reference to the agent run"
+      draft_key:
+        type: string
+        required: true
+        max_length: 255
+        description: "Unique identifier for a prepared draft within a scheduled run"
+      source_url:
+        type: string
+        required: true
+        max_length: 1000
+        description: "Source article URL used to create the draft"
+      topic_category:
+        type: string
+        required: true
+        max_length: 100
+        description: "Category of the post such as AI or technology"
+      post_rank:
+        type: integer
+        required: true
+        description: "Order of the draft within that run, for example 1 or 2"
+      instagram_caption:
+        type: text
+        required: true
+        description: "Final Instagram caption draft prepared for review"
+      hook_line:
+        type: text
+        required: true
+        description: "Opening hook for the Instagram post"
+      image_brief:
+        type: text
+        required: true
+        description: "Creative direction and visual brief for the companion image"
+      hashtags:
+        type: jsonb
+        required: true
+        description: "Array of recommended hashtags"
+      review_status:
+        type: string
+        required: true
+        max_length: 50
+        description: "Draft state such as prepared, approved, rejected, or posted"
+      draft_payload:
+        type: jsonb
+        required: false
+        description: "Structured draft output including tone, formatting, and generation metadata"
+      computed_at:
+        type: datetime
+        required: false
+        auto_generate: true
+    conflict_columns:
+      - draft_key
+    indexes:
+      - columns: [draft_key]
+        name: idx_result_instagram_post_drafts_draft_key
+  result_content_runs:
+    description: "Per-run summary of what the agent prepared and delivered"
+    writable: true
+    write_mode: upsert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        auto_generate: true
+      run_id:
+        type: uuid
+        required: true
+        description: "Reference to the agent run"
+      run_date:
+        type: string
+        required: true
+        max_length: 10
+        description: "Run date in YYYY-MM-DD format"
+      scheduled_time_label:
+        type: string
+        required: true
+        max_length: 100
+        description: "Human-readable schedule label for the run"
+      candidate_count:
+        type: integer
+        required: true
+        description: "Number of candidate articles collected in the run"
+      draft_count:
+        type: integer
+        required: true
+        description: "Number of Instagram drafts prepared in the run"
+      delivery_channel:
+        type: string
+        required: true
+        max_length: 50
+        description: "Where the scheduled run summary was sent"
+      run_summary:
+        type: text
+        required: true
+        description: "Readable summary of the run and prepared posts"
+      run_metrics:
+        type: jsonb
+        required: false
+        description: "Structured metrics and selected draft references for the run"
+      computed_at:
+        type: datetime
+        required: false
+        auto_generate: true
+    conflict_columns:
+      - run_date
+      - scheduled_time_label
+    indexes:
+      - columns: [run_date, scheduled_time_label]
+        name: idx_result_content_runs_run_date_scheduled_time_label

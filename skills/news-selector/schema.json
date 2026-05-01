@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "properties": {
+    "selected_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_url": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "publisher_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topic_category": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "article_summary": {
+            "type": "string"
+          },
+          "post_rank": {
+            "type": "integer"
+          },
+          "selection_reason": {
+            "type": "string"
+          },
+          "audience_hook": {
+            "type": "string"
+          },
+          "selector_score": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "source_url",
+          "headline",
+          "topic_category",
+          "article_summary",
+          "post_rank",
+          "selection_reason",
+          "audience_hook",
+          "selector_score"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "selected_items"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,56 @@
+{
+  "name": "instagram-ai-tech-news-agent",
+  "version": "1.0.0",
+  "description": "Prepare two Instagram-ready AI and technology news posts each day from public web sources, deliver them to Telegram for review, and support conversational chat responses between runs.",
+  "agent_metadata": {
+    "agent_name": "instagram-ai-tech-news-agent",
+    "agent_id": "instagram-ai-tech-news-agent",
+    "avatar": "\ud83d\udcf0",
+    "tone": "Current, concise, and social-media ready",
+    "domain": "General",
+    "primary_users": "Anyone who finds this useful",
+    "automation_type": "hybrid",
+    "trigger_type": "hybrid",
+    "schedule_description": "Every day at 10:00 AM IST",
+    "cron_expression": "30 4 * * *",
+    "delivery_channels": [
+      "telegram"
+    ],
+    "chat_response_style": "conversational"
+  },
+  "skills": [
+    "data-writer",
+    "result-query",
+    "github-action",
+    "news-collector",
+    "news-selector",
+    "instagram-draft-generator",
+    "run-summary-formatter",
+    "telegram-review-delivery"
+  ],
+  "workflows": {
+    "main": "workflows/main.yaml"
+  },
+  "env": {
+    "required": [
+      "PG_CONNECTION_STRING",
+      "ORG_ID",
+      "AGENT_ID",
+      "TELEGRAM_BOT_TOKEN",
+      "TELEGRAM_CHAT_ID",
+      "GITHUB_TOKEN",
+      "GITHUB_OWNER",
+      "AGENT_REPO_NAME"
+    ]
+  },
+  "cron": {
+    "instagram-ai-tech-news-agent": "cron/instagram-ai-tech-news-agent.json"
+  },
+  "plugins": {
+    "entries": {
+      "llm-task": {
+        "enabled": true
+      }
+    }
+  }
+}

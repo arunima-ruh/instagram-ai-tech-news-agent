@@ -1,0 +1,16 @@
+{
+  "name": "instagram-ai-tech-news-agent",
+  "enabled": true,
+  "schedule": {
+    "kind": "cron",
+    "expr": "30 4 * * *",
+    "tz": "UTC"
+  },
+  "sessionTarget": "isolated",
+  "wakeMode": "now",
+  "payload": {
+    "kind": "agentTurn",
+    "message": "Run the instagram-ai-tech-news-agent workflow",
+    "timeoutSeconds": 600
+  }
+}
